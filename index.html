@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Deep Space — Black Holes &amp; Galaxies in the Quran</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #05010f;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #ece6ff; }
+  #app { position: fixed; inset: 0; }
+  #app canvas { display: block; touch-action: none; }
+  .panel { position: fixed; z-index: 10; }
+  #title { top: 14px; left: 16px; pointer-events: none; max-width: 52vw; }
+  #title h1 { font-size: 21px; font-weight: 700; letter-spacing: .4px; color: #e6c25a;
+    text-shadow: 0 2px 10px rgba(0,0,0,.85); }
+  #title p { font-size: 12px; opacity: .8; margin-top: 3px; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+  #title .badge { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 600;
+    background: rgba(150, 110, 255, .16); border: 1px solid rgba(150, 110, 255, .5); color: #cdb4ff;
+    padding: 3px 9px; border-radius: 12px; }
+  #controls { top: 14px; right: 14px; display: flex; gap: 8px; flex-wrap: wrap;
+    justify-content: flex-end; max-width: 46vw; }
+  .btn { pointer-events: auto; cursor: pointer; border: 1px solid rgba(150,110,255,.45);
+    background: rgba(16, 8, 40, .65); color: #ece6ff; backdrop-filter: blur(6px);
+    padding: 8px 13px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .btn:active { background: rgba(80, 50, 160, .8); }
+  .btn.active { background: rgba(230, 194, 90, .85); color: #1a1200; border-color: #e8c55a; }
+  #viewBtns { top: 64px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; flex-wrap: wrap;
+    justify-content: center; max-width: 92vw; }
+  #bottom { left: 50%; transform: translateX(-50%); bottom: 16px; width: min(420px, 86vw);
+    background: rgba(16, 8, 40, .6); border: 1px solid rgba(150,110,255,.3);
+    border-radius: 14px; padding: 10px 16px; backdrop-filter: blur(6px); text-align: center; }
+  #bottom label { font-size: 12px; opacity: .85; display: flex; justify-content: space-between; }
+  #speed { width: 100%; margin-top: 6px; accent-color: #b78cff; }
+  #hint { font-size: 11px; opacity: .65; margin-top: 6px; }
+  #info { left: 16px; bottom: 16px; width: min(360px, 88vw); max-height: 62vh; overflow-y: auto;
+    display: none; background: rgba(16, 8, 40, .85); border: 1px solid rgba(150,110,255,.45);
+    border-radius: 14px; padding: 16px 18px 18px; backdrop-filter: blur(8px); }
+  #info.show { display: block; }
+  #info h2 { font-size: 18px; margin-bottom: 2px; color: #e6c25a; padding-right: 22px; }
+  #info .sub { font-size: 12px; opacity: .75; margin-bottom: 10px; font-style: italic; }
+  #info .close { position: absolute; top: 8px; right: 12px; cursor: pointer; font-size: 16px; opacity: .7; }
+  .v { margin: 12px 0; padding-top: 10px; border-top: 1px solid rgba(150,110,255,.25); }
+  .v:first-of-type { border-top: none; padding-top: 0; }
+  .vsrc { font-size: 11px; font-weight: 700; letter-spacing: .4px; color: #cdb4ff; margin-bottom: 5px; }
+  .var { font-family: 'Amiri', serif; font-size: 19px; line-height: 1.9; text-align: right; color: #fdf6dd; }
+  .ven { font-size: 13px; line-height: 1.55; opacity: .92; margin-top: 4px; }
+  .vnote { font-size: 13px; line-height: 1.55; opacity: .92; }
+  .vnote b { color: #e6c25a; }
+  #about { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, 90vw);
+    max-height: 80vh; overflow-y: auto; display: none;
+    background: rgba(12, 5, 32, .96); border: 1px solid rgba(150,110,255,.55);
+    border-radius: 16px; padding: 22px 24px; backdrop-filter: blur(10px); z-index: 30; }
+  #about.show { display: block; }
+  #about h2 { font-size: 19px; color: #e6c25a; margin-bottom: 10px; }
+  #about p { font-size: 14px; line-height: 1.65; opacity: .93; margin-bottom: 10px; }
+  #about .close { position: absolute; top: 10px; right: 14px; cursor: pointer; font-size: 16px; opacity: .7; }
+  #loading { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px; background: #05010f; transition: opacity .6s; }
+  #loading.done { opacity: 0; pointer-events: none; }
+  .spin { width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(150,110,255,.25);
+    border-top-color: #b78cff; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loading p { font-size: 14px; opacity: .8; }
+  @media (max-width: 640px) {
+    #title h1 { font-size: 16px; }
+    #title p { display: none; }
+    #title { max-width: 44vw; }
+    #controls { max-width: 52vw; }
+    .btn { padding: 7px 10px; font-size: 12px; }
+    #viewBtns { top: 104px; }
+    #info { max-height: 52vh; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="loading"><div class="spin"></div><p>Loading deep space…</p></div>
+<div class="panel" id="title">
+  <h1>🌌 Deep Space</h1>
+  <p>Black holes &amp; galaxies in the Quran &nbsp;·&nbsp; Drag to orbit &nbsp;·&nbsp; Scroll / pinch to zoom &nbsp;·&nbsp; Tap anything to read what revelation says about it</p>
+  <span class="badge">⚠️ Distances &amp; sizes are symbolic, not to scale</span>
+</div>
+<div class="panel" id="controls">
+  <button class="btn" id="pauseBtn">⏸ Pause</button>
+  <button class="btn" id="tourBtn">🚀 Tour</button>
+  <button class="btn" id="resetBtn">🔄 Reset view</button>
+  <button class="btn" id="labelBtn">🏷️ Labels</button>
+  <button class="btn" id="soundBtn">🔇 Sound</button>
+  <button class="btn" id="aboutBtn">ℹ️ About this model</button>
+  <button class="btn" id="fsBtn">⛶ Fullscreen</button>
+</div>
+<div class="panel" id="viewBtns">
+  <button class="btn" id="beginBtn">🌌 The Beginning</button>
+  <button class="btn" id="endBtn">📜 The End</button>
+</div>
+<div class="panel" id="bottom">
+  <label><span>Drift speed</span><span id="speedVal">1×</span></label>
+  <input type="range" id="speed" min="0.25" max="4" step="0.25" value="1">
+  <div id="hint">Procedural galaxies, nebulae &amp; a black hole · Quran on every wonder · Tap to explore</div>
+</div>
+<div class="panel" id="info">
+  <span class="close" id="infoClose">✕</span>
+  <h2 id="infoName"></h2>
+  <div class="sub" id="infoSub"></div>
+  <div id="infoBody"></div>
+</div>
+<div class="panel" id="about">
+  <span class="close" id="aboutClose">✕</span>
+  <h2>About this model</h2>
+  <p>This is an illustration, not a literal map. The Quran's verses about the cosmos are short and poetic — they fit modern findings in striking ways, but they are not physics formulas, and the links modern readers draw (such as the 'piercing star' and pulsars) are interpretations, not explicit statements. Distances and sizes here are symbolic, not to scale.</p>
+  <p>Quran verses are quoted from the Sahih International translation, with the Uthmani Arabic text. Science notes use only well-established facts: Sagittarius A* is the black hole at the centre of our galaxy, about 26,000 light-years away and about 4 million times the mass of the Sun; the first image of a black hole (M87*) was taken in 2019; nothing — not even light — escapes past a black hole's event horizon; and the observable universe is about 93 billion light-years across.</p>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- VERIFIED VERSE DATA (Uthmani Arabic + Sahih International, from content/verses.md) ----------
+const VERSES = {
+ "56:75": {
+  "ar": "۞ فَلَآ أُقْسِمُ بِمَوَٰقِعِ ٱلنُّجُومِ",
+  "en": "Then I swear by the setting of the stars,"
+ },
+ "56:76": {
+  "ar": "وَإِنَّهُۥ لَقَسَمٌۭ لَّوْ تَعْلَمُونَ عَظِيمٌ",
+  "en": "And indeed, it is an oath - if you could know - [most] great."
+ },
+ "81:15": {
+  "ar": "فَلَآ أُقْسِمُ بِٱلْخُنَّسِ",
+  "en": "So I swear by the retreating stars -"
+ },
+ "81:16": {
+  "ar": "ٱلْجَوَارِ ٱلْكُنَّسِ",
+  "en": "Those that run [their courses] and disappear -"
+ },
+ "53:1": {
+  "ar": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ وَٱلنَّجْمِ إِذَا هَوَىٰ",
+  "en": "By the star when it descends,"
+ },
+ "85:1": {
+  "ar": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ وَٱلسَّمَآءِ ذَاتِ ٱلْبُرُوجِ",
+  "en": "By the sky containing great stars"
+ },
+ "15:16": {
+  "ar": "وَلَقَدْ جَعَلْنَا فِى ٱلسَّمَآءِ بُرُوجًۭا وَزَيَّنَّٰهَا لِلنَّٰظِرِينَ",
+  "en": "And We have placed within the heaven great stars and have beautified it for the observers."
+ },
+ "41:11": {
+  "ar": "ثُمَّ ٱسْتَوَىٰٓ إِلَى ٱلسَّمَآءِ وَهِىَ دُخَانٌۭ فَقَالَ لَهَا وَلِلْأَرْضِ ٱئْتِيَا طَوْعًا أَوْ كَرْهًۭا قَالَتَآ أَتَيْنَا طَآئِعِينَ",
+  "en": "Then He directed Himself to the heaven while it was smoke and said to it and to the earth, \"Come [into being], willingly or by compulsion.\" They said, \"We have come willingly.\""
+ },
+ "21:30": {
+  "ar": "أَوَلَمْ يَرَ ٱلَّذِينَ كَفَرُوٓا۟ أَنَّ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ كَانَتَا رَتْقًۭا فَفَتَقْنَٰهُمَا ۖ وَجَعَلْنَا مِنَ ٱلْمَآءِ كُلَّ شَىْءٍ حَىٍّ ۖ أَفَلَا يُؤْمِنُونَ",
+  "en": "Have those who disbelieved not considered that the heavens and the earth were a joined entity, and We separated them and made from water every living thing? Then will they not believe?"
+ },
+ "51:47": {
+  "ar": "وَٱلسَّمَآءَ بَنَيْنَٰهَا بِأَيْي۟دٍۢ وَإِنَّا لَمُوسِعُونَ",
+  "en": "And the heaven We constructed with strength, and indeed, We are [its] expander."
+ },
+ "21:104": {
+  "ar": "يَوْمَ نَطْوِى ٱلسَّمَآءَ كَطَىِّ ٱلسِّجِلِّ لِلْكُتُبِ ۚ كَمَا بَدَأْنَآ أَوَّلَ خَلْقٍۢ نُّعِيدُهُۥ ۚ وَعْدًا عَلَيْنَآ ۚ إِنَّا كُنَّا فَٰعِلِينَ",
+  "en": "The Day when We will fold the heaven like the folding of a [written] sheet for the records. As We began the first creation, We will repeat it. [That is] a promise binding upon Us. Indeed, We will do it."
+ },
+ "67:5": {
+  "ar": "وَلَقَدْ زَيَّنَّا ٱلسَّمَآءَ ٱلدُّنْيَا بِمَصَٰبِيحَ وَجَعَلْنَٰهَا رُجُومًۭا لِّلشَّيَٰطِينِ ۖ وَأَعْتَدْنَا لَهُمْ عَذَابَ ٱلسَّعِيرِ",
+  "en": "And We have certainly beautified the nearest heaven with stars and have made [from] them what is thrown at the devils and have prepared for them the punishment of the Blaze."
+ },
+ "86:1": {
+  "ar": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ وَٱلسَّمَآءِ وَٱلطَّارِقِ",
+  "en": "By the sky and the night comer -"
+ },
+ "86:2": {
+  "ar": "وَمَآ أَدْرَىٰكَ مَا ٱلطَّارِقُ",
+  "en": "And what can make you know what is the night comer?"
+ },
+ "86:3": {
+  "ar": "ٱلنَّجْمُ ٱلثَّاقِبُ",
+  "en": "It is the piercing star -"
+ },
+ "25:61": {
+  "ar": "تَبَارَكَ ٱلَّذِى جَعَلَ فِى ٱلسَّمَآءِ بُرُوجًۭا وَجَعَلَ فِيهَا سِرَٰجًۭا وَقَمَرًۭا مُّنِيرًۭا",
+  "en": "Blessed is He who has placed in the sky great stars and placed therein a [burning] lamp and luminous moon."
+ },
+ "37:6": {
+  "ar": "إِنَّا زَيَّنَّا ٱلسَّمَآءَ ٱلدُّنْيَا بِزِينَةٍ ٱلْكَوَاكِبِ",
+  "en": "Indeed, We have adorned the nearest heaven with an adornment of stars"
+ },
+ "6:97": {
+  "ar": "وَهُوَ ٱلَّذِى جَعَلَ لَكُمُ ٱلنُّجُومَ لِتَهْتَدُوا۟ بِهَا فِى ظُلُمَٰتِ ٱلْبَرِّ وَٱلْبَحْرِ ۗ قَدْ فَصَّلْنَا ٱلْءَايَٰتِ لِقَوْمٍۢ يَعْلَمُونَ",
+  "en": "And it is He who placed for you the stars that you may be guided by them through the darknesses of the land and sea. We have detailed the signs for a people who know."
+ },
+ "13:2": {
+  "ar": "ٱللَّهُ ٱلَّذِى رَفَعَ ٱلسَّمَٰوَٰتِ بِغَيْرِ عَمَدٍۢ تَرَوْنَهَا ۖ ثُمَّ ٱسْتَوَىٰ عَلَى ٱلْعَرْشِ ۖ وَسَخَّرَ ٱلشَّمْسَ وَٱلْقَمَرَ ۖ كُلٌّۭ يَجْرِى لِأَجَلٍۢ مُّسَمًّۭى ۚ يُدَبِّرُ ٱلْأَمْرَ يُفَصِّلُ ٱلْءَايَٰتِ لَعَلَّكُم بِلِقَآءِ رَبِّكُمْ تُوقِنُونَ",
+  "en": "It is Allah who erected the heavens without pillars that you [can] see; then He established Himself above the Throne and made subject the sun and the moon, each running [its course] for a specified term. He arranges [each] matter; He details the signs that you may, of the meeting with your Lord, be certain."
+ },
+ "2:29": {
+  "ar": "هُوَ ٱلَّذِى خَلَقَ لَكُم مَّا فِى ٱلْأَرْضِ جَمِيعًۭا ثُمَّ ٱسْتَوَىٰٓ إِلَى ٱلسَّمَآءِ فَسَوَّىٰهُنَّ سَبْعَ سَمَٰوَٰتٍۢ ۚ وَهُوَ بِكُلِّ شَىْءٍ عَلِيمٌۭ",
+  "en": "It is He who created for you all of that which is on the earth. Then He directed Himself to the heaven, [His being above all creation], and made them seven heavens, and He is Knowing of all things."
+ }
+};
+
+// ---------- quote helpers ----------
+// q(ref): Quran verse block, verbatim from VERSES. src label: "Quran {ref} · Sahih International"
+function q(ref) {
+  const v = VERSES[ref];
+  if (!v) { console.warn('Missing verse', ref); return { note: 'Verse ' + ref + ' not found in the verified list.' }; }
+  return { src: 'Quran ' + ref + ' · Sahih International', ar: v.ar, en: v.en };
+}
+function note(text) { return { note: text }; }
+
+function renderSections(sections) {
+  return sections.map(s => {
+    if (s.note) return '<div class="v"><div class="vnote">' + s.note + '</div></div>';
+    let html = '<div class="v"><div class="vsrc">' + s.src + '</div>';
+    if (s.ar) html += '<div class="var" dir="rtl" lang="ar">' + s.ar + '</div>';
+    html += '<div class="ven">' + s.en + '</div></div>';
+    return html;
+  }).join('');
+}
+
+// ---------- renderer / scene ----------
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 4000);
+const HOME_POS = new THREE.Vector3(0, 6, 20);
+const HOME_TG = new THREE.Vector3(0, 0, 0);
+camera.position.copy(HOME_POS);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 2;
+controls.maxDistance = 900;
+
+const texLoader = new THREE.TextureLoader();
+function tex(path) {
+  const t = texLoader.load(path);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+// ---------- sound ----------
+let soundOn = false;
+const ambient = new Audio('audio/ambient.mp3');
+ambient.loop = true;
+ambient.volume = 0.45;
+function sfx(name, vol = 0.7) {
+  if (!soundOn) return;
+  const a = new Audio('audio/' + name + '.mp3');
+  a.volume = vol;
+  a.play().catch(() => {});
+}
+const soundBtn = document.getElementById('soundBtn');
+soundBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  soundBtn.textContent = soundOn ? '🔊 Sound' : '🔇 Sound';
+  soundBtn.classList.toggle('active', soundOn);
+  if (soundOn) ambient.play().catch(() => {});
+  else ambient.pause();
+});
+
+// ---------- procedural canvas textures ----------
+function radialGlowTexture(inner, mid, outer) {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  grad.addColorStop(0, inner);
+  grad.addColorStop(0.4, mid);
+  grad.addColorStop(1, outer);
+  g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
+}
+const goldGlowTex = radialGlowTexture('rgba(255, 220, 130, 0.9)', 'rgba(255, 170, 60, 0.45)', 'rgba(255, 130, 20, 0)');
+const softDotTex = radialGlowTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0.4)', 'rgba(255,255,255,0)');
+
+function earthTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#1b4d8a'; g.fillRect(0, 0, 512, 256);
+  // continents: soft green/brown blobs
+  const land = ['#3d7a3a', '#5a7a35', '#8a6f3f', '#2f6b4a'];
+  for (let i = 0; i < 26; i++) {
+    g.fillStyle = land[i % land.length];
+    g.globalAlpha = 0.85;
+    const x = Math.random() * 512, y = 30 + Math.random() * 196;
+    const rx = 18 + Math.random() * 46, ry = 10 + Math.random() * 26;
+    g.beginPath(); g.ellipse(x, y, rx, ry, Math.random() * Math.PI, 0, Math.PI * 2); g.fill();
+  }
+  // polar caps + clouds
+  g.globalAlpha = 0.95; g.fillStyle = '#eef6ff';
+  g.fillRect(0, 0, 512, 16); g.fillRect(0, 240, 512, 16);
+  g.globalAlpha = 0.5;
+  for (let i = 0; i < 30; i++) {
+    const x = Math.random() * 512, y = Math.random() * 256;
+    g.beginPath(); g.ellipse(x, y, 20 + Math.random() * 40, 4 + Math.random() * 7, 0, 0, Math.PI * 2); g.fill();
+  }
+  g.globalAlpha = 1;
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function diskTexture() {
+  // accretion disk: bright inner rim fading outward, with streaks
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, 512, 512);
+  const cx = 256, cy = 256;
+  for (let r = 96; r < 250; r += 2) {
+    const f = 1 - (r - 96) / 154; // 1 at inner rim -> 0 at outer edge
+    const a = Math.pow(f, 1.6);
+    g.strokeStyle = 'rgba(255,' + Math.round(120 + 110 * f) + ',40,' + (a * 0.9).toFixed(3) + ')';
+    g.lineWidth = 2;
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+  }
+  // bright streaks
+  for (let i = 0; i < 260; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const r = 100 + Math.random() * 140;
+    const x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r;
+    g.fillStyle = 'rgba(255,220,150,' + (Math.random() * 0.7).toFixed(2) + ')';
+    g.beginPath(); g.ellipse(x, y, 2 + Math.random() * 7, 1 + Math.random() * 2, ang, 0, Math.PI * 2); g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// ---------- background starfield ----------
+const bgStars = new THREE.Mesh(
+  new THREE.SphereGeometry(1800, 32, 32),
+  new THREE.MeshBasicMaterial({ map: tex('textures/2k_stars_milky_way.jpg'), side: THREE.BackSide })
+);
+scene.add(bgStars);
+scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+
+// dense point starfield (foreground sparkle)
+function makeStarPoints(n, rMin, rMax) {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(n * 3);
+  const col = new Float32Array(n * 3);
+  const c = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    const r = rMin + Math.random() * (rMax - rMin);
+    const th = Math.random() * Math.PI * 2;
+    const ph = Math.acos(2 * Math.random() - 1);
+    pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+    pos[i * 3 + 1] = r * Math.cos(ph) * 0.6;
+    pos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+    const pick = Math.random();
+    if (pick < 0.7) c.setRGB(1, 1, 1);
+    else if (pick < 0.85) c.setRGB(0.7, 0.85, 1);
+    else c.setRGB(1, 0.85, 0.6);
+    const b = 0.4 + Math.random() * 0.6;
+    col[i * 3] = c.r * b; col[i * 3 + 1] = c.g * b; col[i * 3 + 2] = c.b * b;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return new THREE.Points(geo, new THREE.PointsMaterial({
+    size: 1.6, map: softDotTex, vertexColors: true, sizeAttenuation: true,
+    transparent: true, opacity: 0.95, depthWrite: false }));
+}
+scene.add(makeStarPoints(3500, 200, 900));
+
+// ---------- labels ----------
+const labels = [];
+function makeLabel(text, color) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 64;
+  const g = c.getContext('2d');
+  g.font = 'bold 30px Inter, -apple-system, Segoe UI, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = 'rgba(0,0,0,0.9)'; g.shadowBlur = 8;
+  g.fillStyle = color || '#fff'; g.fillText(text, 256, 34);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  sprite.scale.set(10, 1.25, 1);
+  return sprite;
+}
+function addLabel(text, pos, scale, color) {
+  const l = makeLabel(text, color);
+  l.position.copy(pos);
+  if (scale) l.scale.set(scale, scale / 8, 1);
+  scene.add(l);
+  labels.push(l);
+  return l;
+}
+
+// ---------- clickables registry ----------
+const clickables = [];
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function hitProxy(pos, radius, card, name, size) {
+  const proxy = new THREE.Mesh(
+    new THREE.SphereGeometry(radius, 12, 12),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+  );
+  proxy.position.copy(pos);
+  proxy.name = name;
+  proxy.userData.card = card;
+  proxy.userData.size = size || radius;
+  proxy.userData.anchor = proxy;
+  proxy.userData.dist = radius * 2.2 + 6;
+  scene.add(proxy);
+  clickables.push(proxy);
+  return proxy;
+}
+
+// ---------- shared verse sets ----------
+const BEGINNING_VERSES = [
+  note('<b>The Beginning</b> — how it all started.'),
+  q('21:30'), q('41:11'),
+  note('<b>The heavens stretched out.</b>'),
+  q('51:47'),
+  note('<b>And the seven heavens.</b>'),
+  q('2:29')
+];
+const END_VERSES = [
+  note('<b>The End</b> — the Day the heaven is folded up, and the first creation is repeated.'),
+  q('21:104'),
+  note('The Quran swears by the positions of the stars — "a great oath, if you only knew":'),
+  q('56:75'), q('56:76')
+];
+const STARS_VERSES = [
+  q('67:5'), q('37:6'), q('6:97'),
+  note('<b>The night comer — the piercing star.</b> Modern readers sometimes link At-Tariq to pulsars: a star that "knocks" as it spins. That link is an <b>interpretation</b>, not an explicit statement of the verse.'),
+  q('86:1'), q('86:2'), q('86:3')
+];
+const BURUJ_VERSES = [
+  q('85:1'), q('15:16'), q('25:61'),
+  note('<b>"Great stars"</b> (buruj) — the constellations that decorate the sky and mark the seasons for travellers.'),
+  q('67:5'), q('37:6')
+];
+
+// ---------- EARTH (home) ----------
+const earth = new THREE.Mesh(
+  new THREE.SphereGeometry(1.5, 48, 48),
+  new THREE.MeshStandardMaterial({ map: earthTexture(), roughness: 0.9, metalness: 0 })
+);
+earth.position.set(0, 0, 0);
+earth.name = 'Earth';
+earth.userData.card = {
+  title: 'Earth — Our Home',
+  sub: 'A tiny blue world in a vast universe. The journey outward starts here.',
+  sections: [q('13:2'), q('2:29'),
+    note('From Earth, the nearest star after the Sun is more than four light-years away — and the observable universe stretches about <b>93 billion light-years</b> across.')]
+};
+earth.userData.size = 1.5;
+earth.userData.anchor = earth;
+earth.userData.dist = 8;
+scene.add(earth);
+clickables.push(earth);
+addLabel('Earth', V(5.4, 1.0, 0), 5.5, '#bfe0ff');
+const earthGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: radialGlowTexture('rgba(120,180,255,0.55)', 'rgba(80,130,255,0.25)', 'rgba(80,130,255,0)'),
+  blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+earthGlow.scale.set(7, 7, 1);
+earth.add(earthGlow);
+
+// ---------- spiral galaxy builder ----------
+function spiralGalaxy({ count, radius, arms, spin, thickness, coreColor, armColor, size }) {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3);
+  const col = new Float32Array(count * 3);
+  const core = new THREE.Color(coreColor);
+  const arm = new THREE.Color(armColor);
+  const c = new THREE.Color();
+  for (let i = 0; i < count; i++) {
+    const armIdx = i % arms;
+    const t = Math.pow(Math.random(), 0.65); // denser toward centre
+    const r = t * radius;
+    const ang = armIdx * (Math.PI * 2 / arms) + t * spin + (Math.random() - 0.5) * 0.55;
+    const y = (Math.random() - 0.5) * thickness * (1 - t * 0.7);
+    pos[i * 3] = Math.cos(ang) * r;
+    pos[i * 3 + 1] = y;
+    pos[i * 3 + 2] = Math.sin(ang) * r;
+    c.lerpColors(core, arm, t);
+    const b = 0.45 + Math.random() * 0.55;
+    col[i * 3] = c.r * b; col[i * 3 + 1] = c.g * b; col[i * 3 + 2] = c.b * b;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({
+    size: size || 1.4, map: softDotTex, vertexColors: true, sizeAttenuation: true,
+    transparent: true, opacity: 0.95, depthWrite: false }));
+  return pts;
+}
+function ellipticalGalaxy({ count, radius, flatten, color, size }) {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3);
+  const col = new Float32Array(count * 3);
+  const base = new THREE.Color(color);
+  const c = new THREE.Color();
+  for (let i = 0; i < count; i++) {
+    const r = radius * Math.pow(Math.random(), 0.5);
+    const th = Math.random() * Math.PI * 2;
+    const ph = Math.acos(2 * Math.random() - 1);
+    pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+    pos[i * 3 + 1] = r * Math.cos(ph) * flatten;
+    pos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+    const b = 0.4 + Math.random() * 0.6;
+    c.copy(base).multiplyScalar(b);
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return new THREE.Points(geo, new THREE.PointsMaterial({
+    size: size || 1.4, map: softDotTex, vertexColors: true, sizeAttenuation: true,
+    transparent: true, opacity: 0.95, depthWrite: false }));
+}
+
+// ---------- MILKY WAY (our galaxy) ----------
+const MW_POS = V(0, 0, -95);
+const milkyWay = spiralGalaxy({
+  count: 9000, radius: 48, arms: 3, spin: 4.2, thickness: 7,
+  coreColor: 0xffe9b0, armColor: 0x7fa8ff, size: 1.5 });
+milkyWay.position.copy(MW_POS);
+milkyWay.rotation.x = 0.35;
+scene.add(milkyWay);
+const mwGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: radialGlowTexture('rgba(255,230,170,0.5)', 'rgba(150,170,255,0.18)', 'rgba(150,170,255,0)'),
+  blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+mwGlow.position.copy(MW_POS);
+mwGlow.scale.set(110, 110, 1);
+scene.add(mwGlow);
+const mwCard = {
+  title: 'The Milky Way — Our Galaxy',
+  sub: 'A vast spiral of stars, gas and dust. Our Sun is one star among its countless stars, orbiting the galactic centre.',
+  sections: [q('51:47'), q('21:30'), q('41:11'),
+    note('The Quran says the heaven was <b>smoke</b> (41:11) and that it is being <b>expanded</b> (51:47) — read by modern readers as fitting the hot early universe and the expansion of space. That reading is an interpretation of short poetic verses, not a physics formula.')]
+};
+const mwProxy = hitProxy(MW_POS, 30, mwCard, 'Milky Way', 30);
+mwProxy.userData.dist = 85;
+addLabel('Milky Way', V(0, 34, -95), 26, '#ffe9b0');
+
+// ---------- THE BLACK HOLE (Sagittarius A*) — hero of the page ----------
+const BH_POS = MW_POS.clone();
+const bhGroup = new THREE.Group();
+bhGroup.position.copy(BH_POS);
+scene.add(bhGroup);
+const bhSphere = new THREE.Mesh(
+  new THREE.SphereGeometry(3.2, 48, 48),
+  new THREE.MeshBasicMaterial({ color: 0x000000 })
+);
+bhSphere.name = 'Black Hole';
+bhGroup.add(bhSphere);
+// photon ring
+const photonRing = new THREE.Mesh(
+  new THREE.TorusGeometry(3.45, 0.16, 16, 90),
+  new THREE.MeshBasicMaterial({ color: 0xffb340 })
+);
+photonRing.rotation.x = Math.PI / 2.4;
+bhGroup.add(photonRing);
+// accretion disk
+const disk = new THREE.Mesh(
+  new THREE.RingGeometry(3.9, 11, 96, 1),
+  new THREE.MeshBasicMaterial({
+    map: diskTexture(), transparent: true, side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending, depthWrite: false })
+);
+disk.rotation.x = -Math.PI / 2 + 0.35;
+bhGroup.add(disk);
+// faint outer glow
+const bhGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: radialGlowTexture('rgba(255,170,60,0.7)', 'rgba(255,110,20,0.28)', 'rgba(255,110,20,0)'),
+  blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+bhGlow.scale.set(34, 34, 1);
+bhGroup.add(bhGlow);
+const bhCard = {
+  title: 'The Black Hole — Sagittarius A*',
+  sub: 'At the heart of our galaxy: a region where gravity is so strong that nothing — not even light — can escape.',
+  sections: [
+    note('<b>Sagittarius A*</b> is the black hole at the centre of our galaxy — about <b>26,000 light-years</b> away and about <b>4 million times the mass of the Sun</b>. The first ever image of a black hole, M87*, was taken in <b>2019</b>. Nothing, not even light, escapes past its event horizon.'),
+    q('81:15'), q('81:16'), q('53:1'),
+    note('The Quran swears by the stars that <b>"run [their courses] and disappear"</b> (81:15–16). Some readers hear in these words a hint of objects that swallow light. That is a modern reflection on the verse — the verse itself does not name black holes.'),
+    q('56:75'), q('56:76')
+  ]
+};
+bhSphere.userData.card = bhCard;
+bhSphere.userData.size = 3.2;
+bhSphere.userData.anchor = bhSphere;
+bhSphere.userData.dist = 22;
+clickables.push(bhSphere);
+addLabel('Sagittarius A* — Black Hole', V(0, -13, -95), 30, '#ffb340');
+
+// ---------- DISTANT GALAXIES ----------
+function addGalaxy({ name, kind, pos, radius, colors, card, labelScale }) {
+  let pts;
+  if (kind === 'spiral') {
+    pts = spiralGalaxy({ count: 4500, radius, arms: 2, spin: 3.6, thickness: radius * 0.16,
+      coreColor: colors[0], armColor: colors[1], size: 1.5 });
+  } else {
+    pts = ellipticalGalaxy({ count: 3500, radius, flatten: 0.45, color: colors[0], size: 1.5 });
+  }
+  pts.position.copy(pos);
+  pts.rotation.x = (Math.random() - 0.5) * 0.9;
+  pts.rotation.z = (Math.random() - 0.5) * 0.6;
+  scene.add(pts);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: radialGlowTexture('rgba(255,255,255,0.35)', 'rgba(160,170,255,0.12)', 'rgba(160,170,255,0)'),
+    blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  glow.position.copy(pos);
+  glow.scale.set(radius * 3.4, radius * 3.4, 1);
+  scene.add(glow);
+  const proxy = hitProxy(pos, radius * 1.1, card, name, radius);
+  proxy.userData.dist = radius * 3 + 14;
+  addLabel(name, pos.clone().add(V(0, radius + 8, 0)), labelScale || 22, '#d9ccff');
+  return { pts, proxy };
+}
+const andromeda = addGalaxy({
+  name: 'Andromeda Galaxy', kind: 'spiral', pos: V(-150, 42, -230), radius: 26,
+  colors: [0xfff2cc, 0x8fb4ff],
+  card: { title: 'Andromeda Galaxy', sub: 'Our nearest large galactic neighbour — a spiral like our own Milky Way, rushing toward us across the dark.',
+    sections: BURUJ_VERSES },
+  labelScale: 24 });
+const goldenElliptical = addGalaxy({
+  name: 'Golden Elliptical Galaxy', kind: 'elliptical', pos: V(160, -34, -270), radius: 22,
+  colors: [0xffd98a],
+  card: { title: 'Golden Elliptical Galaxy', sub: 'An ancient, round swarm of old stars — quiet, golden, and far beyond our own galaxy.',
+    sections: BURUJ_VERSES },
+  labelScale: 24 });
+const crimsonSpiral = addGalaxy({
+  name: 'Crimson Spiral Galaxy', kind: 'spiral', pos: V(85, 85, -310), radius: 24,
+  colors: [0xffd0b0, 0xff7a6a],
+  card: { title: 'Crimson Spiral Galaxy', sub: 'A distant spiral glowing red with newborn stars forming in its arms.',
+    sections: [q('85:1'), q('15:16'), q('25:61'), q('67:5')] },
+  labelScale: 24 });
+const smallIrregular = addGalaxy({
+  name: 'Distant Irregular Galaxy', kind: 'elliptical', pos: V(-95, -65, -185), radius: 12,
+  colors: [0x9fe8ff],
+  card: { title: 'Distant Irregular Galaxy', sub: 'A small, ragged galaxy — no neat spiral, just scattered starlight in the deep.',
+    sections: [q('15:16'), q('67:5'), q('6:97')] },
+  labelScale: 18 });
+
+// ---------- NEBULAE (soft coloured clouds — "smoke" of the heavens) ----------
+function addNebula({ pos, scale, inner, mid, outer, name, card }) {
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: radialGlowTexture(inner, mid, outer),
+    blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.85 }));
+  sprite.position.copy(pos);
+  sprite.scale.set(scale, scale * 0.7, 1);
+  scene.add(sprite);
+  const proxy = hitProxy(pos, scale * 0.32, card, name, scale * 0.3);
+  proxy.userData.dist = scale * 0.9 + 10;
+  addLabel(name, pos.clone().add(V(0, scale * 0.42, 0)), 20, '#e8d5ff');
+  return sprite;
+}
+const nebulaCard = {
+  title: 'Nebula — Cloud of the Heavens',
+  sub: 'Vast clouds of gas and dust where new stars are born.',
+  sections: [q('41:11'), q('21:30'),
+    note('The Quran describes the early heaven as <b>"smoke"</b> (41:11) — dukhan. Nebulae are the glowing smoke of the universe today: the raw material from which stars are made.')]
+};
+addNebula({ pos: V(-65, 22, -145), scale: 64,
+  inner: 'rgba(190,140,255,0.5)', mid: 'rgba(130,80,220,0.22)', outer: 'rgba(130,80,220,0)',
+  name: 'Violet Nebula', card: nebulaCard });
+addNebula({ pos: V(105, 12, -185), scale: 52,
+  inner: 'rgba(110,230,220,0.5)', mid: 'rgba(50,160,190,0.22)', outer: 'rgba(50,160,190,0)',
+  name: 'Teal Nebula', card: nebulaCard });
+addNebula({ pos: V(-25, -45, -265), scale: 76,
+  inner: 'rgba(255,150,200,0.45)', mid: 'rgba(220,90,160,0.2)', outer: 'rgba(220,90,160,0)',
+  name: 'Rose Nebula', card: nebulaCard });
+
+// ---------- PULSARS (the "piercing star") ----------
+const pulsars = [];
+function addPulsar({ pos, name }) {
+  const group = new THREE.Group();
+  group.position.copy(pos);
+  const core = new THREE.Mesh(
+    new THREE.SphereGeometry(0.9, 24, 24),
+    new THREE.MeshBasicMaterial({ color: 0xffffff })
+  );
+  group.add(core);
+  // Twin beams: short, thin cones on a TILTED axis (diagonal, not screen-tall).
+  // The tilt sits inside the group, so the group's Y-rotation sweeps the beams
+  // like a lighthouse instead of leaving them as permanent vertical spikes.
+  const beamMat = new THREE.MeshBasicMaterial({
+    color: 0xbfd8ff, transparent: true, opacity: 0.45,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const beamGeo = new THREE.ConeGeometry(0.8, 9, 16, 1, true);
+  const beamTilt = new THREE.Group();
+  beamTilt.rotation.z = 0.9; // diagonal beam axis
+  const beamUp = new THREE.Mesh(beamGeo, beamMat);
+  beamUp.position.y = 4.5;
+  const beamDown = new THREE.Mesh(beamGeo, beamMat);
+  beamDown.position.y = -4.5;
+  beamDown.rotation.z = Math.PI;
+  beamTilt.add(beamUp); beamTilt.add(beamDown);
+  group.add(beamTilt);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: radialGlowTexture('rgba(220,235,255,0.9)', 'rgba(150,190,255,0.35)', 'rgba(150,190,255,0)'),
+    blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  glow.scale.set(12, 12, 1);
+  group.add(glow);
+  scene.add(group);
+  pulsars.push({ group, beamMat, core });
+  const card = {
+    title: name,
+    sub: 'A spinning neutron star sweeping twin beams of light across space — like a lighthouse.',
+    sections: STARS_VERSES };
+  const proxy = hitProxy(pos, 7, card, name, 7);
+  proxy.userData.dist = 20;
+  addLabel(name, pos.clone().add(V(0, 9, 0)), 16, '#cfe4ff');
+  return group;
+}
+addPulsar({ pos: V(42, 16, -125), name: 'Pulsar — The Piercing Star' });
+addPulsar({ pos: V(-72, -12, -205), name: 'Pulsar II — The Night Comer' });
+
+// ---------- DEEP FIELD anchor (tour finale) ----------
+const deepFieldPos = V(0, 10, -340);
+const deepFieldCard = {
+  title: 'The Deep Field — The Edge of Sight',
+  sub: 'Look back: every point of light here is a galaxy. And beyond them — what no eye has seen.',
+  sections: END_VERSES };
+const deepFieldProxy = hitProxy(deepFieldPos, 10, deepFieldCard, 'Deep Field', 10);
+deepFieldProxy.userData.dist = 30;
+addLabel('Deep Field', deepFieldPos.clone().add(V(0, 14, 0)), 18, '#cdb4ff');
+
+// ---------- camera fly-to + follow + tour ----------
+let fly = null;          // {t, dur, fromPos, toPos, fromTg, toTg, getTo, getTg, onDone}
+let followObj = null;
+function flyTo(getTo, getTg, dur = 2.2, onDone = null) {
+  fly = { t: 0, dur, fromPos: camera.position.clone(), fromTg: controls.target.clone(),
+          getTo, getTg, onDone };
+  controls.enabled = false;
+  sfx('whoosh', 0.5);
+}
+function stopFly() { fly = null; controls.enabled = true; }
+function flyToAnchor(obj) {
+  followObj = obj;
+  const anchor = obj.userData.anchor || obj;
+  const dist = obj.userData.dist || 12;
+  const off = V(0.55, 0.35, 1).normalize().multiplyScalar(dist);
+  flyTo(
+    () => anchor.getWorldPosition(new THREE.Vector3()).add(off),
+    () => anchor.getWorldPosition(new THREE.Vector3()),
+    2.2
+  );
+}
+function resetView() {
+  // Deterministic reset: snap the camera AND the OrbitControls target to the
+  // exact home framing instead of only starting a 2s lerp. The lerp alone
+  // could be fought by OrbitControls' damping state or hijacked mid-flight
+  // by a canvas tap (pointerup -> flyToAnchor), so the view never landed home.
+  followObj = null;
+  stopTour();
+  stopFly();
+  // Drain OrbitControls' residual damping state first: with damping off, one
+  // update() applies and zeroes the leftover sphericalDelta/panOffset from
+  // the last drag. Without this, the leftover spin keeps rotating the camera
+  // away from home for seconds after the snap (verified in Node: a fast flick
+  // left the camera drifting ~15 units off home after a plain snap).
+  controls.enableDamping = false;
+  controls.update();
+  controls.enableDamping = true;
+  camera.position.copy(HOME_POS);
+  controls.target.copy(HOME_TG);
+  controls.update();
+  hideInfo();
+}
+const smooth = t => t * t * (3 - 2 * t);
+
+// tour: Earth -> Milky Way -> Black Hole -> Andromeda -> Golden Elliptical -> Deep Field
+const TOUR_STOPS = [
+  { obj: earth, card: earth.userData.card },
+  { obj: mwProxy, card: mwCard },
+  { obj: bhSphere, card: bhCard },
+  { obj: andromeda.proxy, card: andromeda.proxy.userData.card },
+  { obj: goldenElliptical.proxy, card: goldenElliptical.proxy.userData.card },
+  { obj: deepFieldProxy, card: deepFieldCard }
+];
+let tour = null; // {i, phase, timer}
+const tourBtn = document.getElementById('tourBtn');
+function startTour() {
+  tour = { i: 0, phase: 'fly', timer: 0 };
+  tourBtn.textContent = '⏹ Stop tour';
+  tourBtn.classList.add('active');
+  goTourStop(0);
+}
+function stopTour() {
+  if (!tour) return;
+  tour = null;
+  stopFly();
+  tourBtn.textContent = '🚀 Tour';
+  tourBtn.classList.remove('active');
+}
+function goTourStop(i) {
+  const stop = TOUR_STOPS[i];
+  const anchor = stop.obj.userData.anchor || stop.obj;
+  const dist = stop.obj.userData.dist || 12;
+  const off = V(0.55, 0.35, 1).normalize().multiplyScalar(dist);
+  followObj = stop.obj;
+  flyTo(
+    () => anchor.getWorldPosition(new THREE.Vector3()).add(off),
+    () => anchor.getWorldPosition(new THREE.Vector3()),
+    2.4,
+    () => { if (tour) { tour.phase = 'show'; tour.timer = 0; showCard(stop.card); } }
+  );
+  tour.phase = 'fly';
+}
+tourBtn.addEventListener('click', () => { tour ? stopTour() : startTour(); });
+document.getElementById('resetBtn').addEventListener('click', resetView);
+
+// ---------- interaction: tap an object ----------
+const infoBox = document.getElementById('info');
+function showCard(card) {
+  document.getElementById('infoName').textContent = card.title;
+  document.getElementById('infoSub').textContent = card.sub || '';
+  document.getElementById('infoBody').innerHTML = renderSections(card.sections || []);
+  infoBox.classList.add('show');
+}
+function hideInfo() { infoBox.classList.remove('show'); }
+document.getElementById('infoClose').addEventListener('click', hideInfo);
+
+document.getElementById('beginBtn').addEventListener('click', () => {
+  if (tour) stopTour();
+  showCard({ title: 'The Beginning', sub: 'How it all started — in the words of revelation.', sections: BEGINNING_VERSES });
+});
+document.getElementById('endBtn').addEventListener('click', () => {
+  if (tour) stopTour();
+  showCard({ title: 'The End', sub: 'The Day the heaven is folded up — and the first creation repeated.', sections: END_VERSES });
+});
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let downPos = null;
+renderer.domElement.addEventListener('pointerdown', e => { downPos = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointercancel', () => { downPos = null; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downPos) return;
+  const moved = Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]);
+  downPos = null;
+  if (moved > 6) return;
+  // A scripted camera flight is running (controls disabled): never let a tap
+  // hijack it and fly the camera back to an object mid-flight.
+  if (!controls.enabled) return;
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hit = raycaster.intersectObjects(clickables, false)[0];
+  if (!hit) return;
+  const obj = hit.object;
+  if (tour) stopTour();
+  sfx('chime', 0.8);
+  showCard(obj.userData.card);
+  flyToAnchor(obj);
+});
+
+// ---------- UI buttons ----------
+let paused = false;
+let labelsOn = true;
+let speed = 1;
+const pauseBtn = document.getElementById('pauseBtn');
+pauseBtn.addEventListener('click', () => {
+  paused = !paused;
+  pauseBtn.textContent = paused ? '▶ Resume' : '⏸ Pause';
+});
+document.getElementById('labelBtn').addEventListener('click', () => {
+  labelsOn = !labelsOn;
+  labels.forEach(l => { l.visible = labelsOn; });
+});
+document.getElementById('fsBtn').addEventListener('click', () => {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen();
+});
+document.getElementById('aboutBtn').addEventListener('click', () => {
+  document.getElementById('about').classList.add('show');
+});
+document.getElementById('aboutClose').addEventListener('click', () => {
+  document.getElementById('about').classList.remove('show');
+});
+const speedInput = document.getElementById('speed');
+speedInput.addEventListener('input', () => {
+  speed = parseFloat(speedInput.value);
+  document.getElementById('speedVal').textContent = speed.toFixed(2).replace(/\.?0+$/, '') + '×';
+});
+
+// ---------- resize + animate ----------
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+const clock = new THREE.Clock();
+let elapsed = 0;
+let firstFrame = true;
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (!paused) {
+    elapsed += dt * speed;
+    earth.rotation.y += 0.02 * speed * dt;
+    milkyWay.rotation.y += 0.008 * speed * dt;
+    andromeda.pts.rotation.y += 0.006 * speed * dt;
+    goldenElliptical.pts.rotation.y += 0.004 * speed * dt;
+    crimsonSpiral.pts.rotation.y += 0.006 * speed * dt;
+    smallIrregular.pts.rotation.y += 0.005 * speed * dt;
+    disk.rotation.z += 0.25 * speed * dt;
+    photonRing.rotation.z += 0.1 * speed * dt;
+    bhGlow.material.opacity = 0.75 + 0.25 * Math.sin(elapsed * 1.6);
+    for (const p of pulsars) {
+      const pulse = 0.5 + 0.5 * Math.sin(elapsed * 3.2);
+      p.beamMat.opacity = 0.12 + 0.38 * pulse;
+      p.group.rotation.y += 0.6 * speed * dt;
+      const s = 1 + 0.25 * pulse;
+      p.core.scale.set(s, s, s);
+    }
+  }
+  // camera flight
+  if (fly) {
+    fly.t += dt;
+    const k = smooth(Math.min(fly.t / fly.dur, 1));
+    const toPos = fly.getTo();
+    const toTg = fly.getTg();
+    camera.position.lerpVectors(fly.fromPos, toPos, k);
+    controls.target.lerpVectors(fly.fromTg, toTg, k);
+    if (fly.t >= fly.dur) {
+      const cb = fly.onDone;
+      fly = null;
+      controls.enabled = true;
+      if (cb) cb();
+    }
+  } else if (followObj) {
+    const anchor = followObj.userData.anchor || followObj;
+    const wp = anchor.getWorldPosition(new THREE.Vector3());
+    const delta = wp.clone().sub(controls.target);
+    camera.position.add(delta);
+    controls.target.copy(wp);
+  }
+  // tour timing
+  if (tour && tour.phase === 'show') {
+    tour.timer += dt;
+    if (tour.timer > 5) {
+      tour.i++;
+      if (tour.i >= TOUR_STOPS.length) { stopTour(); hideInfo(); resetView(); }
+      else goTourStop(tour.i);
+    }
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  if (firstFrame) {
+    firstFrame = false;
+    document.getElementById('loading').classList.add('done');
+  }
+}
+animate();
+</script>
+</body>
+</html>
